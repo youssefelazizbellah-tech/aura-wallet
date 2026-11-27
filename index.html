@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aura Wallet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --bg:#EFE9FF; --ink:#1E1240; --muted:#6B5E94; --card:#FFFFFF; --line:#D9CEF5;
+  --halo:#FFB800; --pos:#12A67C; --neg:#E5395B; --btn:#1E1240; --btn-ink:#FFFFFF;
+  --display:'Lalezar','Tajawal',system-ui,sans-serif; --body:'Tajawal',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#150E2B; --ink:#F1EBFF; --muted:#A99BD3; --card:#241A44; --line:#3A2D66;
+    --halo:#FFC93C; --pos:#3DDBAA; --neg:#FF6B88; --btn:#F1EBFF; --btn-ink:#150E2B; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 48px}
+h2{font-family:var(--display);font-weight:400;margin:0 0 10px;font-size:24px}
+.logo{font-family:var(--display);font-size:30px;text-align:center;padding:6px 0 2px}
+.logo span{display:inline-block;padding:0 10px;border-radius:999px;background:var(--halo);color:#1E1240;margin-inline-start:6px}
+.sub{text-align:center;color:var(--muted);margin:0 0 18px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--halo);outline-offset:2px}
+.btn{background:var(--btn);color:var(--btn-ink);padding:14px 20px;border-radius:14px;font-weight:800;width:100%;font-size:18px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.link{background:none;color:var(--muted);text-decoration:underline;padding:6px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.stack>*+*{margin-top:14px}
+.row{display:flex;gap:10px}
+label.t{font-weight:800;display:block;margin-bottom:6px}
+input{font:inherit;width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input[dir=ltr]{text-align:left}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:11px 0;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msg{padding:11px 14px;border-radius:14px;font-weight:700;background:var(--bg);border:2px solid var(--line)}
+.msg.err{border-color:var(--neg);color:var(--neg)}
+.msg.ok{border-color:var(--pos);color:var(--pos)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.top b{font-size:18px}
+
+.stage{position:relative;height:230px;display:grid;place-items:center;margin:0 0 8px}
+.halo{position:absolute;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,var(--glow,var(--halo)) 0%,color-mix(in srgb,var(--glow,var(--halo)) 45%,transparent) 38%,transparent 70%);
+  transform:scale(var(--s,1));transition:transform .9s cubic-bezier(.2,.9,.3,1.2),background .6s;filter:blur(2px);animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.82}}
+.core{position:relative;width:120px;height:120px;border-radius:50%;background:var(--card);border:3px solid var(--glow,var(--halo));display:grid;place-items:center;text-align:center;box-shadow:0 6px 24px color-mix(in srgb,var(--glow,var(--halo)) 50%,transparent)}
+.core .lb{font-size:13px;color:var(--muted);font-weight:700}
+.core .bal{font-family:var(--display);font-size:32px;line-height:1.05}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;font-family:var(--display);font-size:18px}
+.chips button.p{color:var(--pos)} .chips button.n{color:var(--neg)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.list{display:grid;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 14px}
+.it .who{flex:1;min-width:0}
+.it .who b{display:block;overflow-wrap:anywhere}
+.it .who small{color:var(--muted)}
+.it .v{font-family:var(--display);font-size:24px}
+.it .v.p{color:var(--pos)} .it .v.n{color:var(--neg)}
+.it.me{border-color:var(--halo);box-shadow:0 0 0 3px color-mix(in srgb,var(--halo) 30%,transparent)}
+.it .pos{font-family:var(--display);font-size:24px;width:32px;text-align:center}
+.it.tap{cursor:pointer}
+.it.tap:active{transform:scale(.99)}
+.it.sel{border-color:var(--ink)}
+.badge{display:inline-block;font-size:13px;font-weight:800;background:var(--halo);color:#1E1240;border-radius:999px;padding:1px 10px;margin-inline-start:8px}
+.hint{color:var(--muted);font-size:15px;margin:0 0 10px}
+.empty{text-align:center;color:var(--muted);padding:20px 0}
+.hidden{display:none!important}
+.code{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--bg);padding:10px;border-radius:12px;overflow-x:auto}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">Aura <span>Wallet</span></div>
+  <p class="sub">محفظة الأورا. الـ host بيسجل نقطك وانت بتتابعها.</p>
+
+  <p id="loading" class="sub">جاري التحميل...</p>
+
+  <!-- setup missing -->
+  <section id="needSetup" class="card stack hidden">
+    <h2>الموقع محتاج إعداد واحد</h2>
+    <p style="margin:0">لازم تحط بيانات مشروع Firebase جوه <b>index.html</b> مكان <span class="code" style="display:inline;padding:2px 6px">firebaseConfig</span>. الخطوات في ملف SETUP.md.</p>
+  </section>
+
+  <!-- auth -->
+  <section id="auth" class="hidden">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabIn" aria-selected="true">دخول</button>
+      <button role="tab" id="tabUp" aria-selected="false">حساب جديد</button>
+    </div>
+    <form id="authForm" class="card stack" novalidate>
+      <div id="nameBox" class="hidden">
+        <label class="t" for="fName">الاسم اللي هيظهر لصحابك</label>
+        <input id="fName" maxlength="20" autocomplete="nickname">
+      </div>
+      <div>
+        <label class="t" for="fEmail">الإيميل</label>
+        <input id="fEmail" type="email" dir="ltr" inputmode="email" autocomplete="email" required>
+      </div>
+      <div>
+        <label class="t" for="fPass">الباسورد (٦ حروف على الأقل)</label>
+        <input id="fPass" type="password" dir="ltr" autocomplete="current-password" required minlength="6">
+      </div>
+      <div id="authMsg" class="msg hidden" role="status"></div>
+      <button class="btn" id="authBtn" type="submit">دخول</button>
+      <div style="text-align:center"><button type="button" class="link" id="forgot">نسيت الباسورد؟</button></div>
+    </form>
+  </section>
+
+  <!-- app -->
+  <section id="app" class="hidden">
+    <div class="top"><b><span id="hello"></span><span class="badge hidden" id="hostBadge">Host</span></b><button class="link" id="out">خروج</button></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabW" aria-selected="true">محفظتي</button>
+      <button role="tab" id="tabL" aria-selected="false">الترتيب</button>
+    </div>
+
+    <div id="paneW" class="stack">
+      <div class="stage" id="stage">
+        <div class="halo" id="halo"></div>
+        <div class="core"><div><div class="lb">رصيد الأورا</div><div class="bal" id="bal">0</div></div></div>
+      </div>
+      <div>
+        <h2>السجل</h2>
+        <div class="list" id="hist"></div>
+      </div>
+    </div>
+
+    <div id="paneL" class="hidden stack">
+      <div id="manage" class="card stack hidden">
+        <div class="top" style="margin:0"><h2 style="margin:0" id="mTitle"></h2><button class="link" id="mClose">إغلاق</button></div>
+        <div class="msg" id="mBal" style="text-align:center"></div>
+        <div class="chips" id="quick">
+          <button class="p" data-v="100">+100</button><button class="p" data-v="300">+300</button>
+          <button class="p" data-v="500">+500</button><button class="p" data-v="1000">+1000</button>
+          <button class="n" data-v="-300">-300</button><button class="n" data-v="-500">-500</button>
+          <button class="n" data-v="-1000">-1000</button>
+        </div>
+        <div>
+          <label class="t" for="amt">أو اكتب رقم (موجب أو سالب)</label>
+          <input id="amt" type="number" inputmode="numeric" step="1" dir="ltr" placeholder="مثال: 250 أو -700">
+        </div>
+        <div>
+          <label class="t" for="why">السبب</label>
+          <input id="why" maxlength="60" placeholder="رد ذكي قدام المدرس">
+        </div>
+        <div id="addMsg" class="msg hidden" role="status"></div>
+        <button class="btn" id="addBtn">سجّل</button>
+        <div>
+          <h2>سجل اللاعب</h2>
+          <div class="list" id="mHist"></div>
+        </div>
+      </div>
+      <div>
+        <h2>ترتيب الأورا</h2>
+        <p class="hint hidden" id="hostHint">اضغط على أي لاعب عشان تزود له أو تنقص.</p>
+        <div class="list" id="board"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,sendPasswordResetEmail}
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,collection,query,orderBy,limit,onSnapshot,runTransaction,serverTimestamp}
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ===== حط بيانات مشروعك هنا (Firebase Console > Project settings > Your apps) ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDE2WzuecPW23oZOdGjozvYmg-0UxZGd04",
+  authDomain: "aura-wallet-6aacf.firebaseapp.com",
+  projectId: "aura-wallet-6aacf",
+  storageBucket: "aura-wallet-6aacf.firebasestorage.app",
+  messagingSenderId: "438069876280",
+  appId: "1:438069876280:web:c9f63a2f5247e3bafd78cd"
+};
+/* ================================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n>0?'+':'')+Number(n).toLocaleString('en-US');
+const MAX = 10000;
+const loadTimer = setTimeout(()=>{ const l=$('loading'); if(l) l.textContent='التحميل بطيء. اتأكد من النت أو جرّب تحدّث الصفحة.'; },8000);
+const doneLoading = ()=>{ clearTimeout(loadTimer); $('loading').classList.add('hidden'); };
+
+if (firebaseConfig.apiKey.startsWith("PASTE")) {
+  doneLoading(); $('needSetup').classList.remove('hidden');
+} else {
+  boot();
+}
+
+function boot(){
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let mode = 'in', unsubs = [], me = null, mine = {balance:0,name:''};
+
+  const ERR = {
+    'auth/invalid-email':'الإيميل مش مكتوب صح.',
+    'auth/missing-email':'اكتب الإيميل الأول.',
+    'auth/email-already-in-use':'الإيميل ده عليه حساب بالفعل. جرّب تدخل.',
+    'auth/weak-password':'الباسورد ضعيف. اكتب ٦ حروف على الأقل.',
+    'auth/invalid-credential':'الإيميل أو الباسورد غلط.',
+    'auth/user-not-found':'مفيش حساب بالإيميل ده.',
+    'auth/wrong-password':'الباسورد غلط.',
+    'auth/too-many-requests':'محاولات كتير. استنى شوية وجرّب تاني.',
+    'auth/network-request-failed':'مفيش اتصال بالنت.',
+    'permission-denied':'مش مسموح لك تعمل العملية دي.'
+  };
+  const errText = e => ERR[e.code] || ERR[(e.code||'').replace('firestore/','')] || 'حصلت مشكلة. جرّب تاني.';
+  const note = (el,text,kind) => { el.textContent=text; el.className='msg '+kind; };
+  const clear = el => { el.className='msg hidden'; el.textContent=''; };
+
+  function setMode(m){
+    mode=m;
+    $('tabIn').setAttribute('aria-selected',m==='in');
+    $('tabUp').setAttribute('aria-selected',m==='up');
+    $('nameBox').classList.toggle('hidden',m!=='up');
+    $('authBtn').textContent = m==='in' ? 'دخول' : 'اعمل الحساب';
+    $('fPass').autocomplete = m==='in' ? 'current-password' : 'new-password';
+    clear($('authMsg'));
+  }
+  $('tabIn').onclick=()=>setMode('in');
+  $('tabUp').onclick=()=>setMode('up');
+
+  $('authForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const email=$('fEmail').value.trim(), pass=$('fPass').value, name=$('fName').value.trim();
+    clear($('authMsg'));
+    if(!email){note($('authMsg'),ERR['auth/missing-email'],'err');return}
+    if(pass.length<6){note($('authMsg'),ERR['auth/weak-password'],'err');return}
+    if(mode==='up' && !name){note($('authMsg'),'اكتب اسمك الأول.','err');return}
+    $('authBtn').disabled=true;
+    try{
+      if(mode==='up'){
+        const cred = await createUserWithEmailAndPassword(auth,email,pass);
+        await updateProfile(cred.user,{displayName:name});
+        $('hello').textContent='أهلاً '+name;
+        // أول مرة: اعمل ملف المحفظة (مفيش إيميل بيتخزن هنا عشان الترتيب بيشوفه الكل)
+        await runTransaction(db, async tx=>{
+          const ref = doc(db,'users',cred.user.uid);
+          const snap = await tx.get(ref);
+          if(!snap.exists()) tx.set(ref,{name,balance:0,updatedAt:serverTimestamp()});
+        });
+      }else{
+        await signInWithEmailAndPassword(auth,email,pass);
+      }
+    }catch(err){ note($('authMsg'),errText(err),'err'); }
+    $('authBtn').disabled=false;
+  });
+
+  $('forgot').onclick=async()=>{
+    const email=$('fEmail').value.trim();
+    if(!email){note($('authMsg'),ERR['auth/missing-email'],'err');return}
+    try{ await sendPasswordResetEmail(auth,email); note($('authMsg'),'بعتنا لينك تغيير الباسورد على الإيميل.','ok'); }
+    catch(err){ note($('authMsg'),errText(err),'err'); }
+  };
+  $('out').onclick=()=>signOut(auth);
+
+  /* tabs */
+  function pane(w){
+    $('tabW').setAttribute('aria-selected',w);
+    $('tabL').setAttribute('aria-selected',!w);
+    $('paneW').classList.toggle('hidden',!w);
+    $('paneL').classList.toggle('hidden',w);
+  }
+  $('tabW').onclick=()=>pane(true);
+  $('tabL').onclick=()=>pane(false);
+
+  /* wallet */
+  let isHost=false, sel=null, selUnsubs=[], lastBoard=null;
+  function paintOrb(b){
+    $('halo').style.setProperty('--s',Math.max(.55,Math.min(1.7,1+b/5000)));
+    const css=getComputedStyle(document.documentElement);
+    $('stage').style.setProperty('--glow', b>=300?css.getPropertyValue('--halo').trim():b<=-300?css.getPropertyValue('--neg').trim():'#9A7DFF');
+  }
+  const histHTML = s => s.empty
+    ? '<div class="empty">لسه مفيش حاجة مسجلة.</div>'
+    : s.docs.map(d=>{
+        const x=d.data(), t=x.createdAt?x.createdAt.toDate().toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'دلوقتي';
+        return `<div class="it"><div class="who"><b>${esc(x.reason)}</b><small>${t}</small></div><div class="v ${x.amount>0?'p':'n'}">${fmt(x.amount)}</div></div>`;
+      }).join('');
+
+  function drawBoard(){
+    if(!lastBoard) return;
+    const medal=['🥇','🥈','🥉'];
+    $('board').innerHTML=lastBoard.docs.map((d,i)=>{
+      const x=d.data(), mineRow=d.id===me.uid;
+      return `<div class="it ${mineRow?'me':''} ${isHost?'tap':''} ${sel&&sel.uid===d.id?'sel':''}" data-uid="${esc(d.id)}" data-name="${esc(x.name)}"><div class="pos">${medal[i]||i+1}</div><div class="who"><b>${esc(x.name)}</b></div><div class="v ${x.balance>0?'p':x.balance<0?'n':''}">${fmt(x.balance)}</div></div>`;
+    }).join('')||'<div class="empty">مفيش لاعبين لسه.</div>';
+  }
+
+  function closeManage(){
+    selUnsubs.forEach(u=>u()); selUnsubs=[]; sel=null;
+    $('manage').classList.add('hidden'); drawBoard();
+  }
+  $('mClose').onclick=closeManage;
+
+  $('board').onclick=e=>{
+    if(!isHost) return;
+    const row=e.target.closest('.it[data-uid]'); if(!row) return;
+    selUnsubs.forEach(u=>u()); selUnsubs=[];
+    sel={uid:row.dataset.uid,name:row.dataset.name};
+    $('mTitle').textContent='أورا '+sel.name;
+    $('manage').classList.remove('hidden');
+    $('amt').value='';$('why').value='';clear($('addMsg'));
+    [...$('quick').children].forEach(x=>x.setAttribute('aria-pressed',false));
+    selUnsubs.push(onSnapshot(doc(db,'users',sel.uid),s=>{
+      if(s.exists()) $('mBal').textContent='الرصيد الحالي: '+Number(s.data().balance).toLocaleString('en-US');
+    }));
+    selUnsubs.push(onSnapshot(query(collection(db,'users',sel.uid,'entries'),orderBy('createdAt','desc'),limit(50)),
+      s=>{$('mHist').innerHTML=histHTML(s)}, ()=>{$('mHist').innerHTML='<div class="empty">مقدرناش نجيب السجل.</div>'}));
+    drawBoard();
+    $('manage').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+
+  $('quick').onclick=e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    [...$('quick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('amt').value=b.dataset.v;
+  };
+  $('amt').addEventListener('input',()=>{ [...$('quick').children].forEach(x=>x.setAttribute('aria-pressed',false)); });
+
+  $('addBtn').onclick=async()=>{
+    if(!isHost||!sel) return;
+    const amt=Number($('amt').value), why=$('why').value.trim();
+    clear($('addMsg'));
+    if(!Number.isInteger(amt)||amt===0){note($('addMsg'),'اكتب رقم صحيح مش صفر.','err');return}
+    if(Math.abs(amt)>MAX){note($('addMsg'),`أقصى رقم في المرة ${MAX.toLocaleString('en-US')}.`,'err');return}
+    if(!why){note($('addMsg'),'اكتب السبب عشان يتفتكر بعدين.','err');return}
+    $('addBtn').disabled=true;
+    try{
+      const uref=doc(db,'users',sel.uid), eref=doc(collection(db,'users',sel.uid,'entries'));
+      await runTransaction(db, async tx=>{
+        const snap=await tx.get(uref);
+        if(!snap.exists()) throw {code:'app/no-user'};
+        const next=snap.data().balance+amt;
+        tx.update(uref,{balance:next,updatedAt:serverTimestamp()});
+        tx.set(eref,{amount:amt,reason:why,balanceAfter:next,createdAt:serverTimestamp(),by:me.uid});
+      });
+      $('amt').value='';$('why').value='';
+      [...$('quick').children].forEach(x=>x.setAttribute('aria-pressed',false));
+      note($('addMsg'),`اتسجل ${fmt(amt)} لـ ${sel.name}.`,'ok');
+    }catch(err){ note($('addMsg'),err.code==='app/no-user'?'اللاعب ده مش موجود.':errText(err),'err'); }
+    $('addBtn').disabled=false;
+  };
+
+  function listen(user){
+    // هل أنا الـ host؟ (مستند admins/{uid} بيتعمل يدوي من Firebase Console)
+    unsubs.push(onSnapshot(doc(db,'admins',user.uid),s=>{
+      isHost=s.exists();
+      $('hostBadge').classList.toggle('hidden',!isHost);
+      $('hostHint').classList.toggle('hidden',!isHost);
+      if(!isHost) closeManage(); else drawBoard();
+    }, ()=>{isHost=false}));
+    // رصيدي
+    unsubs.push(onSnapshot(doc(db,'users',user.uid),s=>{
+      if(!s.exists())return;
+      mine=s.data();
+      $('bal').textContent=Number(mine.balance).toLocaleString('en-US');
+      paintOrb(mine.balance);
+    }));
+    // سجلي
+    unsubs.push(onSnapshot(query(collection(db,'users',user.uid,'entries'),orderBy('createdAt','desc'),limit(50)),
+      s=>{$('hist').innerHTML=histHTML(s)}, ()=>{$('hist').innerHTML='<div class="empty">مقدرناش نجيب السجل.</div>'}));
+    // الترتيب
+    unsubs.push(onSnapshot(query(collection(db,'users'),orderBy('balance','desc'),limit(50)),s=>{
+      lastBoard=s; drawBoard();
+    }, ()=>{$('board').innerHTML='<div class="empty">مقدرناش نجيب الترتيب.</div>'}));
+  }
+
+  onAuthStateChanged(auth,user=>{
+    doneLoading();
+    unsubs.forEach(u=>u()); unsubs=[]; selUnsubs.forEach(u=>u()); selUnsubs=[]; sel=null; isHost=false; lastBoard=null; me=user;
+    if(user){
+      $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+      $('hello').textContent='أهلاً '+(user.displayName||'');
+      pane(true); listen(user);
+    }else{
+      $('app').classList.add('hidden'); $('auth').classList.remove('hidden');
+      $('authForm').reset(); setMode('in');
+    }
+  });
+}
+</script>
+</body>
+</html>
